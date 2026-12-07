@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Nutrition Advisor</title>
+  <meta name="description" content="Daily calories, macros, water and a full day of meals with pictures, made for your goal.">
+  <meta name="theme-color" content="#1b2559">
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+Devanagari:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Daily Nutrition Advisor home">
+    <img src="/static/img/favicon.svg" alt="" width="34" height="34">
+    <span>Daily Nutrition Advisor</span>
+  </a>
+  <nav class="topnav" aria-label="Page sections">
+    <a href="#planSection">My plan</a>
+    <a href="#toolsSection">Tools</a>
+  </nav>
+  <div class="topactions">
+    <span id="accountStatus" class="muted">Guest mode</span>
+    <button type="button" class="btn btn-ghost" id="accountBtn">Log in</button>
+    <button type="button" class="btn btn-ghost icon-btn" id="langBtn" aria-label="Language" data-no-i18n>हिंदी</button>
+    <button type="button" class="btn btn-ghost icon-btn" id="themeBtn" aria-label="Switch to dark mode">Dark</button>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="planSection">
+    <div class="hero-form">
+      <h1>What should you eat today?</h1>
+      <p class="lede">Tell us about yourself. You get your calories, protein, water and four meals you can picture on your plate.</p>
+
+      <form id="nutritionForm" class="panel" novalidate>
+        <div class="field wide">
+          <label for="name">Your name</label>
+          <input type="text" id="name" maxlength="40" autocomplete="given-name" required>
+        </div>
+        <div class="field">
+          <label for="age">Age</label>
+          <input type="number" id="age" min="10" max="120" inputmode="numeric" required>
+        </div>
+        <fieldset class="field seg" aria-label="Gender">
+          <legend>Gender</legend>
+          <label><input type="radio" name="gender" value="male" checked><span>Male</span></label>
+          <label><input type="radio" name="gender" value="female"><span>Female</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="height">Height</label>
+          <div class="unit"><input type="number" id="height" min="100" max="250" inputmode="decimal" required><span>cm</span></div>
+        </div>
+        <div class="field">
+          <label for="weight">Weight</label>
+          <div class="unit"><input type="number" id="weight" min="30" max="300" step="0.1" inputmode="decimal" required><span>kg</span></div>
+        </div>
+        <div class="field wide">
+          <label for="activity">How active are you?</label>
+          <select id="activity">
+            <option value="1.2">Sedentary: little or no exercise</option>
+            <option value="1.375" selected>Lightly active: exercise 1 to 3 days a week</option>
+            <option value="1.55">Moderately active: exercise 3 to 5 days a week</option>
+            <option value="1.725">Very active: exercise 6 to 7 days a week</option>
+          </select>
+        </div>
+        <fieldset class="field wide seg three" aria-label="Goal">
+          <legend>Your goal</legend>
+          <label><input type="radio" name="goal" value="loss"><span>Lose weight</span></label>
+          <label><input type="radio" name="goal" value="maintain" checked><span>Stay the same</span></label>
+          <label><input type="radio" name="goal" value="gain"><span>Gain weight</span></label>
+        </fieldset>
+        <fieldset class="field wide seg three diet" aria-label="Food preference">
+          <legend>What do you eat?</legend>
+          <label><input type="radio" name="diet" value="veg" checked><span><i class="mark veg"></i>Vegetarian</span></label>
+          <label><input type="radio" name="diet" value="nonveg"><span><i class="mark nonveg"></i>Non-veg</span></label>
+          <label><input type="radio" name="diet" value="vegan"><span><i class="mark vegan"></i>Vegan</span></label>
+        </fieldset>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <button type="submit" class="btn btn-primary wide" id="buildBtn">Build my plan</button>
+      </form>
+    </div>
+
+    <div class="hero-result" id="resultsSection" aria-live="polite">
+      <div class="collage" id="emptyState">
+        <div class="collage-grid" id="collage"></div>
+        <p class="collage-note">Every dish in your plan comes with a picture, a portion and its calories.</p>
+      </div>
+
+      <div class="plan" id="plan" hidden>
+        <div class="plan-head">
+          <div>
+            <h2 id="welcomeUser">Your plan</h2>
+            <p class="muted" id="planSub"></p>
+          </div>
+          <div class="plan-actions">
+            <button type="button" class="btn btn-ghost" id="printBtn">Save as PDF</button>
+            <button type="button" class="btn btn-ghost" id="resetBtn">Start over</button>
+          </div>
+        </div>
+
+        <div class="notice" id="warnBox" hidden></div>
+
+        <div class="stats">
+          <article class="stat stat-cal">
+            <h3>Calories a day</h3>
+            <div class="ring" id="calRing"><div><b id="calorieValue">--</b><small>kcal</small></div></div>
+            <span class="badge" id="calorieBadge"></span>
+          </article>
+          <article class="stat">
+            <h3>Protein, carbs and fats</h3>
+            <div class="macro-bar" id="macroBar" role="img" aria-label="Macro split"></div>
+            <ul class="macro-list">
+              <li><i class="dot protein"></i><span>Protein</span><b id="proteinValue">--</b></li>
+              <li><i class="dot carbs"></i><span>Carbohydrates</span><b id="carbsValue">--</b></li>
+              <li><i class="dot fats"></i><span>Fats</span><b id="fatsValue">--</b></li>
+            </ul>
+          </article>
+          <article class="stat">
+            <h3>Body mass index</h3>
+            <p class="stat-main"><span id="bmiValue">--</span> <small id="bmiCategory">--</small></p>
+            <div class="gauge" aria-hidden="true"><i class="z1"></i><i class="z2"></i><i class="z3"></i><i class="z4"></i><span class="pointer" id="bmiPointer"></span></div>
+            <div class="gauge-labels" aria-hidden="true"><span>Under</span><span>Healthy</span><span>Over</span><span>Obese</span></div>
+            <p class="muted small" id="bmrLine"></p>
+          </article>
+          <article class="stat">
+            <h3>Water today</h3>
+            <p class="stat-main"><span id="waterValue">--</span> <small>litres</small></p>
+            <div class="glasses" id="glassRow"></div>
+            <p class="muted small" id="glassCount">Tap a glass each time you drink one</p>
+          </article>
+        </div>
+
+        <h3 class="section-title">Today's meals</h3>
+        <div class="eaten">
+          <div class="eaten-top"><span id="eatenText">0 kcal eaten</span><span id="eatenLeft"></span></div>
+          <div class="eaten-bar"><div class="eaten-fill" id="eatenFill"></div></div>
+        </div>
+        <div class="meal-grid" id="mealGrid"></div>
+        <p class="muted small" id="totalsLine"></p>
+
+        <p class="goal-text" id="goalText"></p>
+
+        <div class="title-row"><h3 class="section-title">This week</h3><button type="button" class="btn btn-primary" id="groceryBtn">Grocery list</button></div>
+        <div class="week" id="weekGrid"></div>
+        <p class="muted small">Nutrition values are estimates for a typical home serving. They are for learning and planning, not medical advice.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="tools" id="toolsSection">
+    <div id="userPanels"></div>
+
+    <div class="tools-grid">
+      <section class="tool" aria-labelledby="foodH">
+        <h2 id="foodH">Find a food</h2>
+        <input type="search" id="foodSearch" placeholder="Try dal, paneer, egg, banana" aria-label="Search foods">
+        <ul class="food-list" id="foodResults"></ul>
+      </section>
+
+      <section class="tool" aria-labelledby="wtH">
+        <h2 id="wtH">Weight progress</h2>
+        <div class="row">
+          <input type="number" id="weightInput" step="0.1" min="30" max="300" placeholder="Today's weight (kg)" aria-label="Today's weight in kg">
+          <button type="button" id="addWeight" class="btn btn-primary">Save</button>
+        </div>
+        <div class="chart" id="chart"></div>
+        <p class="muted small" id="logSummary"></p>
+      </section>
+
+      <section class="tool wide-tool" id="scanTool" aria-labelledby="scanH">
+        <h2 id="scanH">Scan a food photo</h2>
+        <p class="muted small">Take or choose a photo of your meal and the AI estimates its calories, protein, carbs and fats. These are estimates. The photo is sent to the AI service to read it and is not saved.</p>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="takePhoto">Take a photo</button>
+          <button type="button" class="btn btn-ghost" id="pickPhoto">Choose from gallery</button>
+        </div>
+        <input type="file" id="photoCapture" accept="image/*" capture="environment" hidden>
+        <input type="file" id="photoPick" accept="image/*" hidden>
+        <div class="scan-result" id="scanResult" aria-live="polite" hidden></div>
+      </section>
+
+      <section class="tool wide-tool" aria-labelledby="chatH">
+        <h2 id="chatH">Ask the nutrition assistant</h2>
+        <p class="muted small" id="aiStatus">Checking the AI...</p>
+        <div class="chips" id="chips">
+          <button type="button" class="chip" data-q="How much protein do I need?">How much protein?</button>
+          <button type="button" class="chip" data-q="How much water should I drink?">How much water?</button>
+          <button type="button" class="chip" data-q="What should I eat for dinner?">What for dinner?</button>
+          <button type="button" class="chip" data-q="Tips to lose weight">Tips to lose weight</button>
+          <button type="button" class="chip" data-q="How many calories in an egg?">Calories in an egg</button>
+        </div>
+        <div class="chat-log" id="chatLog" role="log" aria-live="polite"></div>
+        <form class="row" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Type your question" aria-label="Ask the nutrition assistant" autocomplete="off">
+          <button type="button" class="btn btn-ghost" id="micBtn" aria-label="Speak your question">Mic</button>
+          <button type="submit" class="btn btn-primary">Ask</button>
+        </form>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Daily Nutrition Advisor and Health Analytics System. Estimates only, not medical advice. Food pictures are original illustrations; add your own photos in <code>static/img/food/photos</code>.</p>
+</footer>
+
+<dialog id="authDialog" aria-labelledby="authTitle">
+  <form id="authForm" method="dialog" class="auth">
+    <h2 id="authTitle">Log in</h2>
+    <div class="field" id="authNameRow" hidden><label for="authName">Name</label><input id="authName" autocomplete="name" maxlength="60"></div>
+    <div class="field"><label for="authEmail">Email</label><input id="authEmail" type="email" autocomplete="email" required></div>
+    <div class="field"><label for="authPassword">Password</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" required></div>
+    <p class="form-error" id="authError" role="alert" hidden></p>
+    <div class="auth-actions">
+      <button type="submit" class="btn btn-primary" id="authSubmit">Log in</button>
+      <button type="button" class="btn btn-ghost" id="authCancel">Cancel</button>
+    </div>
+    <button type="button" class="link-btn" id="authSwitch">New here? Create an account</button>
+  </form>
+</dialog>
+
+<dialog id="groceryDialog" aria-labelledby="grTitle">
+  <div class="gr">
+    <div class="gr-head"><h2 id="grTitle">Grocery list</h2><button type="button" class="btn btn-ghost" id="grClose">Close</button></div>
+    <fieldset class="field seg three" aria-label="Days">
+      <label><input type="radio" name="grDays" value="1"><span>Today</span></label>
+      <label><input type="radio" name="grDays" value="3"><span>3 days</span></label>
+      <label><input type="radio" name="grDays" value="7" checked><span>7 days</span></label>
+    </fieldset>
+    <div class="gr-body" id="grBody" aria-live="polite"></div>
+    <p class="muted small">Quantities are for the dishes in your plan and are approximate. Check what you already have at home.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="grPrint">Print</button>
+      <button type="button" class="btn btn-ghost" id="grCopy">Copy</button>
+      <a class="btn btn-ghost" id="grWa" target="_blank" rel="noopener">Share on WhatsApp</a>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="camDialog" aria-labelledby="camTitle">
+  <div class="auth">
+    <h2 id="camTitle">Take a photo of your food</h2>
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div class="auth-actions">
+      <button type="button" class="btn btn-primary" id="camShoot">Capture</button>
+      <button type="button" class="btn btn-ghost" id="camCancel">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>
