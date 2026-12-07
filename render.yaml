@@ -1,0 +1,21 @@
+# Render.com blueprint. Free web services lose their SQLite file when they restart or redeploy, so use this for demos.
+services:
+  - type: web
+    name: daily-nutrition-advisor
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: HTTPS
+        value: "1"
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
