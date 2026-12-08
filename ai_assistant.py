@@ -53,7 +53,7 @@ def _post(url, headers, body, timeout):
             raise AIUnavailable('failed', 'The AI model name was not found. Set GEMINI_MODEL (or AI_MODEL) to a model listed in your AI account.')
         if e.code in (429, 503, 529):
             raise AIUnavailable('busy', 'The AI is busy or the free limit is used up for now. Please try again in a minute.')
-        raise AIUnavailable('failed', 'The AI could not answer (error %s).' % e.code)
+        raise AIUnavailable('failed', 'The AI could not answer (error %s). %s' % (e.code, detail[:220]))
     except Exception:
         raise AIUnavailable('failed', 'Could not reach the AI service. Check your internet connection.')
 
